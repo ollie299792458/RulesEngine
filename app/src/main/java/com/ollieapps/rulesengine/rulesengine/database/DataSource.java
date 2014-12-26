@@ -1,0 +1,411 @@
+package com.ollieapps.rulesengine.rulesengine.database;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
+import com.ollieapps.rulesengine.rulesengine.ReEvent;
+import com.ollieapps.rulesengine.rulesengine.enumerations.Status;
+import com.ollieapps.rulesengine.rulesengine.handles.StateHandle;
+import com.ollieapps.rulesengine.rulesengine.handles.StateMachineHandle;
+import com.ollieapps.rulesengine.rulesengine.internal.Action;
+import com.ollieapps.rulesengine.rulesengine.internal.State;
+import com.ollieapps.rulesengine.rulesengine.internal.StateMachine;
+import com.ollieapps.rulesengine.rulesengine.libraries.RuleDecoder;
+import com.ollieapps.rulesengine.rulesengine.libraries.Validator;
+
+import java.util.ArrayList;
+
+/**
+ * Created by Oliver on 06/11/2014.
+ */
+public class DataSource {
+    //todo put in separate file
+    public static final String EVENT = "EVENT";
+    public static final String TIMEOUT = "TIMEOUT";
+    public static final String GOTO = "GOTO";
+    public static final String ALERT = "ALERT";
+    public static final String ENTER = "ENTER";
+    private SQLiteDatabase db;
+    private reSQLh dbHelper;
+    private Context context;
+
+    public DataSource(){
+    }
+
+    public void close(){
+        db.close();
+    }
+
+    public void open(Context context){
+        this.context = context;
+        dbHelper = new reSQLh(context);
+        db = dbHelper.getWritableDatabase();
+    }
+
+    public Status insertStateMachine(String stateMachineName, StateMachineHandle stateMachineHandle) {
+        Cursor check = db.query(reSQLh.TABLE_STATE_MACHINES,
+                new String[]{reSQLh.COLUMN_STATE_MACHINE_NAME},
+                reSQLh.COLUMN_STATE_MACHINE_NAME + " = " + stateMachineName,
+                null, null, null, null);
+
+        if (check.getCount() > 0) {
+            check.close();
+            return Status.RE_STATUS_BAD_MACHINE_NAME;
+        } else {
+            check.close();
+            StateMachine stateMachine = new StateMachine(stateMachineName,null,null);;
+            stateMachineHandle.setStateMachine(stateMachine);
+
+            ContentValues values = new ContentValues();
+            values.put(reSQLh.COLUMN_STATE_MACHINE_NAME,stateMachine.getName());
+
+            db.insert(reSQLh.TABLE_STATE_MACHINES, null, values);
+
+            return Status.RE_STATUS_OK;
+        }
+    }
+
+    public Status insertState(String stateName, StateMachineHandle stateMachineHandle, StateHandle stateHandle, Context context) {
+        if (!Validator.validStateMachineHandle(stateMachineHandle, context)){
+            return Status.RE_STATUS_BAD_MACHINE_HANDLE;
+        } else {
+            Cursor check = db.query(reSQLh.TABLE_STATES,
+                    new String[]{reSQLh.COLUMN_STATE_NAME},
+                    reSQLh.COLUMN_STATE_NAME + " = " + stateName
+                            + " AND " + reSQLh.COLUMN_STATE_MACHINE_NAME
+                            + " = " + stateMachineHandle.getStateMachine().getName(),
+                    null, null, null, null);
+            if (check.getCount() > 0) {
+                check.close();
+                return Status.RE_STATUS_BAD_MACHINE_NAME;
+            } else {
+                check.close();
+                ContentValues values = new ContentValues();
+
+                State state = new State(0,stateName, stateMachineHandle.getStateMachine().getName());
+
+                values.put(reSQLh.COLUMN_STATE_ID, state.getName());
+                values.put(reSQLh.COLUMN_STATE_MACHINE_NAME, state.getStateMachineName());
+
+                long insertId = db.insert(reSQLh.TABLE_STATES, null, values);
+
+                state.setId(insertId);
+                stateHandle.setState(state);
+
+                return Status.RE_STATUS_OK;
+            }
+        }
+    }
+
+    public Status setCurrentState(StateHandle stateHandle, StateMachineHandle stateMachineHandle) {
+        if (!Validator.validStateMachineHandle(stateMachineHandle, context)){
+            return Status.RE_STATUS_BAD_MACHINE_HANDLE;
+        } else {
+            if (!Validator.validStateHandle(stateMachineHandle, stateHandle,context)) {
+                return Status.RE_STATUS_BAD_STATE_HANDLE;
+            } else {
+                Cursor check = db.query(reSQLh.TABLE_STATES,
+                        new String[]{reSQLh.COLUMN_STATE_ID},
+                        reSQLh.COLUMN_STATE_MACHINE_NAME + " = "
+                                + stateMachineHandle.getStateMachine().getName() + " AND "
+                                + reSQLh.COLUMN_STATE_ID + " = "
+                                + stateHandle.getState().getName(),
+                        null, null, null, null);
+
+                if (check.getCount() != 1) {
+                    check.close();
+                    return Status.RE_STATUS_MISSING_STATE;
+                } else {
+                    check.close();
+                    ContentValues values = new ContentValues();
+
+                    values.put(reSQLh.COLUMN_STATE_MACHINE_NAME, stateMachineHandle.getStateMachine().getName());
+                    values.put(reSQLh.COLUMN_INITIAL_STATE, stateMachineHandle.getStateMachine().getInitialState());
+                    values.put(reSQLh.COLUMN_CURRENT_STATE, stateHandle.getState().getId());
+
+                    db.update(reSQLh.TABLE_STATE_MACHINES, values,
+                            reSQLh.COLUMN_STATE_MACHINE_NAME + " = " +
+                                    stateMachineHandle.getStateMachine().getName(), null);
+
+                    stateMachineHandle.getStateMachine().setCurrentState(stateHandle.getState().getName());
+
+                    return Status.RE_STATUS_OK;
+                }
+            }
+        }
+    }
+
+    public Status setInitialState(StateHandle stateHandle, StateMachineHandle stateMachineHandle) {
+        if (!Validator.validStateMachineHandle(stateMachineHandle, context)){
+            return Status.RE_STATUS_BAD_MACHINE_HANDLE;
+        } else {
+            if (!Validator.validStateHandle(stateMachineHandle, stateHandle, context)) {
+                return Status.RE_STATUS_BAD_STATE_HANDLE;
+            } else {
+                Cursor check = db.query(reSQLh.TABLE_STATES,
+                        new String[]{reSQLh.COLUMN_STATE_ID},
+                        reSQLh.COLUMN_STATE_MACHINE_NAME + " = "
+                                + stateMachineHandle.getStateMachine().getName() + " AND "
+                                + reSQLh.COLUMN_STATE_ID + " = "
+                                + stateHandle.getState().getName(),
+                        null, null, null, null);
+
+                if (check.getCount() != 1) {
+                    check.close();
+                    return Status.RE_STATUS_MISSING_STATE;
+                } else {
+                    check.close();
+                    ContentValues values = new ContentValues();
+
+                    values.put(reSQLh.COLUMN_STATE_MACHINE_NAME, stateMachineHandle.getStateMachine().getName());
+                    values.put(reSQLh.COLUMN_INITIAL_STATE, stateHandle.getState().getId());
+                    values.put(reSQLh.COLUMN_CURRENT_STATE, stateMachineHandle.getStateMachine().getCurrentState());
+
+                    db.update(reSQLh.TABLE_STATE_MACHINES, values,
+                            reSQLh.COLUMN_STATE_MACHINE_NAME + " = " +
+                                    stateMachineHandle.getStateMachine().getName(), null);
+
+                    stateMachineHandle.getStateMachine().setCurrentState(stateHandle.getState().getName());
+
+                    return Status.RE_STATUS_OK;
+                }
+            }
+        }
+    }
+
+    public Status insertRule(String eventName, String actionStatement, StateHandle stateHandle, StateMachineHandle stateMachineHandle) {
+        //TODO and verify ruleStatement and ruleName, and check rule isnt duplicate
+        if (!Validator.validStateMachineHandle(stateMachineHandle, context)){
+            return Status.RE_STATUS_BAD_MACHINE_HANDLE;
+        } else {
+            if (!Validator.validStateHandle(stateMachineHandle, stateHandle, context)) {
+                return Status.RE_STATUS_BAD_STATE_HANDLE;
+            } else {
+                String checkQuery = "SELECT "
+                        + reSQLh.COLUMN_EVENT_NAME+ " FROM "
+                        + reSQLh.TABLE_RULES + " INNER JOIN "
+                        + reSQLh.TABLE_STATES + " ON ( "
+                        + reSQLh.TABLE_RULES + "."
+                        + reSQLh.COLUMN_STATE_ID + " AND "
+                        + reSQLh.TABLE_STATES + "."
+                        + reSQLh.COLUMN_STATE_ID + " ) WHERE ("
+                        + reSQLh.TABLE_STATES + "."
+                        + reSQLh.COLUMN_STATE_MACHINE_NAME + " = "
+                        + "'"+stateMachineHandle.getStateMachine().getName() + "' AND "
+                        + reSQLh.TABLE_RULES + "."
+                        + reSQLh.COLUMN_STATE_NAME + " = "
+                        + "'"+stateHandle.getState().getName() + "' AND "
+                        + reSQLh.TABLE_RULES + "."
+                        + reSQLh.COLUMN_EVENT_NAME + " = "
+                        + eventName;
+                Cursor check = db.rawQuery(checkQuery,null);
+                if (check.getCount() != 0) {
+                    check.close();
+                    return Status.RE_STATUS_REPEATED_EVENT;
+                } else {
+                    check.close();
+                    RuleDecoder decoder = new RuleDecoder(context);
+                    decoder.decode(actionStatement);
+                    if (decoder.isValid) {
+                        ArrayList<Action> actions = decoder.getActions();
+                        ContentValues values = new ContentValues();
+
+                        values.put(reSQLh.COLUMN_EVENT_NAME, eventName);
+
+                        long ruleId = db.insert(reSQLh.TABLE_RULES, null,
+                                values);
+
+                        for (int i = 0;i<actions.size();i++) {
+                            values = new ContentValues();
+                            values.put(reSQLh.COLUMN_ACTIONHANDLER_NAME,
+                                    actions.get(i).getType());
+                            values.put(reSQLh.COLUMN_VALUE,
+                                    actions.get(i).getValue());
+                            values.put(reSQLh.COLUMN_SOURCE_NAME,
+                                    actions.get(i).getSourceName());
+                            values.put(reSQLh.COLUMN_RULE_ID,
+                                    ruleId);
+                            db.insert(reSQLh.TABLE_ACTIONS,null,values);
+                        }
+                    }
+                    return Status.RE_STATUS_OK;
+                }
+            }
+        }
+    }
+    //todo add static names for alert etc
+    public Status initialise() {
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_ACTIONHANDLERS);
+        db.execSQL(reSQLh.TABLE_ACTIONHANDLERS_CREATE);
+        Status result = reInitialise();
+
+        ContentValues values = new ContentValues();
+
+        values.put(reSQLh.COLUMN_ACTIONHANDLER_NAME, "ALERT");
+
+        db.insert(reSQLh.TABLE_ACTIONHANDLERS,null,values);
+
+        values = new ContentValues();
+
+        values.put(reSQLh.COLUMN_ACTIONHANDLER_NAME,"TIMEOUT");
+
+        db.insert(reSQLh.TABLE_ACTIONHANDLERS,null,values);
+
+        values = new ContentValues();
+
+        values.put(reSQLh.COLUMN_ACTIONHANDLER_NAME,"EVENT");
+
+        db.insert(reSQLh.TABLE_ACTIONHANDLERS,null,values);
+
+        values = new ContentValues();
+
+        values.put(reSQLh.COLUMN_ACTIONHANDLER_NAME,"GOTO");
+
+        db.insert(reSQLh.TABLE_ACTIONHANDLERS,null,values);
+
+        return result;
+    }
+
+    public Status reInitialise() {
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_STATE_MACHINES);
+        db.execSQL(reSQLh.TABLE_STATE_MACHINES_CREATE);
+
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_STATES);
+        db.execSQL(reSQLh.TABLE_STATES_CREATE);
+
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_RULES);
+        db.execSQL(reSQLh.TABLE_RULES);
+
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_ACTIONS);
+        db.execSQL(reSQLh.TABLE_ACTIONS_CREATE);
+
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_GROUPS);
+        db.execSQL(reSQLh.TABLE_GROUPS_CREATE);
+
+        return Status.RE_STATUS_OK;
+    }
+
+    //TODO: ANY,ALL or EACH
+    public Status createGroup(String groupName, String ruleList) {
+        return Status.RE_STATUS_OK;
+    }
+
+
+    public Status registerActionHandler(String actionName) {
+        ContentValues values = new ContentValues();
+        values.put(reSQLh.COLUMN_ACTIONHANDLER_NAME,actionName);
+        try {
+            db.insert(reSQLh.TABLE_ACTIONHANDLERS, null, values);
+            return Status.RE_STATUS_OK;
+        } catch (Exception e){
+            return Status.RE_STATUS_NAME_NOT_UNIQUE;
+        }
+    }
+    //todo add groups and proper responses, add threading of timeout; and enter event
+    public Status raiseEvent(String eventName, String eventSource, String stateMachineName) {
+        String rawQuery = "SELECT "
+                + reSQLh.TABLE_STATE_MACHINES+"."+reSQLh.COLUMN_STATE_MACHINE_NAME+ ", "
+                + reSQLh.TABLE_STATES+"."+reSQLh.COLUMN_STATE_ID+", "
+                + reSQLh.TABLE_ACTIONHANDLERS+"."+reSQLh.COLUMN_ACTIONHANDLER_NAME + ", "
+                + reSQLh.TABLE_ACTIONS+"."+reSQLh.COLUMN_VALUE+", "
+                + reSQLh.TABLE_ACTIONS+"."+reSQLh.COLUMN_SOURCE_NAME+" "
+
+                + "FROM "
+                + reSQLh.TABLE_ACTIONS + ", "
+                + reSQLh.TABLE_ACTIONHANDLERS+", "
+                + reSQLh.TABLE_STATES+", "
+                + reSQLh.TABLE_STATE_MACHINES+" "
+
+                + "INNER JOIN "
+                + reSQLh.TABLE_RULES + " "
+                + "ON ("
+                + reSQLh.TABLE_ACTIONS+"."+reSQLh.COLUMN_RULE_ID + " "
+                + "AND "
+                + reSQLh.TABLE_RULES+"."+reSQLh.COLUMN_RULE_ID+") "
+
+                + "INNER JOIN "
+                + reSQLh.TABLE_ACTIONHANDLERS + " "
+                + "ON ("
+                + reSQLh.TABLE_ACTIONS+"."+reSQLh.COLUMN_ACTIONHANDLER_NAME + " "
+                + "AND "
+                + reSQLh.TABLE_ACTIONHANDLERS+"."+reSQLh.COLUMN_ACTIONHANDLER_NAME+") "
+
+                + "INNER JOIN "
+                + reSQLh.TABLE_STATES + " "
+                + "ON ("
+                + reSQLh.TABLE_STATES+"."+reSQLh.COLUMN_STATE_ID + " "
+                + "AND "
+                + reSQLh.TABLE_ACTIONS+"."+reSQLh.COLUMN_STATE_ID+") "
+
+                + "INNER JOIN "
+                + reSQLh.TABLE_STATE_MACHINES + " "
+                + "ON ("
+                + reSQLh.TABLE_STATES+"."+reSQLh.COLUMN_STATE_MACHINE_NAME + " "
+                + "AND "
+                + reSQLh.TABLE_STATE_MACHINES+"."+reSQLh.COLUMN_STATE_MACHINE_NAME+") "
+
+                + "WHERE ("
+                + reSQLh.TABLE_RULES+"."+reSQLh.COLUMN_EVENT_NAME+ " "
+                + "= "
+                + "'"+eventName.trim() + "') "
+                + "AND ("
+                + reSQLh.COLUMN_CURRENT_STATE+" "
+                + "= "
+                + reSQLh.COLUMN_STATE_ID+") ";
+        if (!stateMachineName.isEmpty()){
+            rawQuery = rawQuery + " AND ("
+                    + reSQLh.COLUMN_STATE_MACHINE_NAME
+                    + " = "
+                    + stateMachineName+")";
+        }
+
+        Cursor result = db.rawQuery(rawQuery,null);
+        result.moveToFirst();
+        Status status = Status.RE_STATUS_OK;
+
+        while (!result.isAfterLast()){
+
+             status = handleAction(result.getString(result.getColumnIndex(reSQLh.COLUMN_STATE_MACHINE_NAME)),
+                    result.getInt(result.getColumnIndex(reSQLh.COLUMN_STATE_ID)),
+                    result.getString(result.getColumnIndex(reSQLh.COLUMN_ACTIONHANDLER_NAME)),
+                    result.getString(result.getColumnIndex(reSQLh.COLUMN_VALUE)),
+                    result.getString(result.getColumnIndex(reSQLh.COLUMN_SOURCE_NAME)),
+                    context);
+
+             result.moveToNext();
+        }
+        return status;
+    }
+    //todo add action sources; add timeout; add cancel timeout
+    private Status handleAction(String stateMachineName, int stateId , String actionHandler,
+                                String value, String source, Context context) {
+        if (actionHandler==ALERT){
+            ReEvent reEvent = new ReEvent(context);
+            return reEvent.reRaiseAlert(value, null);
+        } else if (actionHandler==GOTO) {
+            return reGoTo(stateMachineName,stateId,value,context);
+        } else if (actionHandler==TIMEOUT) {
+            return Status.RE_STATUS_OK;
+        } else if (actionHandler==EVENT) {
+            ReEvent reEvent = new ReEvent(context);
+            return reEvent.reRaiseEvent(value,source,context);
+        } else {
+            ReEvent reEvent = new ReEvent(context);
+            return reEvent.reRaiseCustomAction(actionHandler,value);
+        }
+    }
+
+    private Status reGoTo(String stateMachineName, int stateId, String value, Context context) {
+        ContentValues values = new ContentValues();
+
+        values.put(reSQLh.COLUMN_CURRENT_STATE, value);
+
+        db.update(reSQLh.TABLE_STATE_MACHINES, values,
+                reSQLh.COLUMN_STATE_MACHINE_NAME+" = "+stateMachineName,null);
+
+        raiseEvent(ENTER,null,stateMachineName);
+        return Status.RE_STATUS_OK;
+    }
+}
