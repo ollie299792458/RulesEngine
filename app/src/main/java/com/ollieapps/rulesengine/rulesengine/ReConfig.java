@@ -18,6 +18,8 @@ public class ReConfig {
     public static final String SHARED_PREFERENCES_KEY = "Rhenium";
     public static final String INITIALISED = "initialised";
     public static final String RUNNING = "running";
+    public static final String SCRIPT_TITLE = "scriptTitle";
+    public static final String SCRIPT_VERSION = "scriptVersion";
 
     private boolean running;
     private boolean initialised;
@@ -29,6 +31,8 @@ public class ReConfig {
         SharedPreferences sp = context.getSharedPreferences(SHARED_PREFERENCES_KEY,Context.MODE_PRIVATE);
         initialised = sp.getBoolean(INITIALISED,false);
         running = sp.getBoolean(RUNNING,false);
+        scriptTitle = sp.getString(SCRIPT_TITLE,null);
+        scriptVersion = sp.getString(SCRIPT_VERSION,null);
     }
 
     public Status reInitialise(Context context) {
@@ -74,6 +78,7 @@ public class ReConfig {
             return Status.RE_STATUS_NOT_INITIALISED;
         }
     }
+
     //todo set current state
     public Status reStart(Context context) {
         if (!running&&initialised) {
@@ -174,11 +179,11 @@ public class ReConfig {
         }
     }
     //todo make string
-    public Status reRegisterActionHandler(String actionName, ActionHandler actionHandler, Context context) {
+    public Status reRegisterActionHandler(String actionName, Context context) {
         if (!running&&initialised) {
             dataSource = new DataSource();
             dataSource.open(context);
-            Status result = dataSource.registerActionHandler(actionName, actionHandler);
+            Status result = dataSource.registerActionHandler(actionName);
             dataSource.close();
             return result;
         }  else if (initialised){
@@ -200,10 +205,10 @@ public class ReConfig {
     }
 
     public String reGetScriptTitle(){
-        return null;
+        return scriptTitle;
     }
 
     public String reGetScriptVersion(){
-        return null;
+        return scriptVersion;
     }
 }

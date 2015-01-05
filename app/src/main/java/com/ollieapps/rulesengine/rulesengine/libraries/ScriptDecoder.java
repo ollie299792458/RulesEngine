@@ -17,7 +17,7 @@ public class ScriptDecoder {
     }
 
     public Status decode() {
-        //todo actually implement
+        String scriptFile
         return Status.RE_STATUS_OK;
     }
 }

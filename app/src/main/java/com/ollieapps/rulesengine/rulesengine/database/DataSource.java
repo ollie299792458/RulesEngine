@@ -292,7 +292,7 @@ public class DataSource {
         return Status.RE_STATUS_OK;
     }
 
-
+    //todo check not reserved
     public Status registerActionHandler(String actionName) {
         ContentValues values = new ContentValues();
         values.put(reSQLh.COLUMN_ACTIONHANDLER_NAME,actionName);
@@ -381,19 +381,23 @@ public class DataSource {
     //todo add action sources; add timeout; add cancel timeout
     private Status handleAction(String stateMachineName, int stateId , String actionHandler,
                                 String value, String source, Context context) {
-        if (actionHandler==ALERT){
-            ReEvent reEvent = new ReEvent(context);
-            return reEvent.reRaiseAlert(value, null);
-        } else if (actionHandler==GOTO) {
-            return reGoTo(stateMachineName,stateId,value,context);
-        } else if (actionHandler==TIMEOUT) {
-            return Status.RE_STATUS_OK;
-        } else if (actionHandler==EVENT) {
-            ReEvent reEvent = new ReEvent(context);
-            return reEvent.reRaiseEvent(value,source,context);
-        } else {
-            ReEvent reEvent = new ReEvent(context);
-            return reEvent.reRaiseCustomAction(actionHandler,value);
+        switch (actionHandler) {
+            case ALERT: {
+                ReEvent reEvent = new ReEvent(context);
+                return reEvent.reRaiseAlert(value, null);
+            }
+            case GOTO:
+                return reGoTo(stateMachineName, stateId, value, context);
+            case TIMEOUT:
+                return Status.RE_STATUS_OK;
+            case EVENT: {
+                ReEvent reEvent = new ReEvent(context);
+                return reEvent.reRaiseEvent(value, source, context);
+            }
+            default: {
+                ReEvent reEvent = new ReEvent(context);
+                return reEvent.reRaiseCustomAction(actionHandler, value);
+            }
         }
     }
 

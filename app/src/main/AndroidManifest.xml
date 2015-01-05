@@ -30,14 +30,6 @@
             android:exported="true" >
         </receiver>
 
-        <activity
-            android:name=".ui.DisplayActivity"
-            android:label="@string/title_activity_display"
-            android:parentActivityName=".ui.MainActivity" >
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="com.ollieapps.rulesengine.ui.MainActivity" />
-        </activity>
     </application>
 
 </manifest>
