@@ -25,7 +25,7 @@ public class ReEvent {
         if (initialised&&running) {
             DataSource ds = new DataSource();
             ds.open(context);
-            Status result = ds.raiseEvent(eventName, eventSource);
+            Status result = ds.raiseEvent(eventName, eventSource, null);
             ds.close();
             return result;
         } else if (initialised){
