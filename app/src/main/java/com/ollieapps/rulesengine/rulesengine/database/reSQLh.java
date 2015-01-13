@@ -108,7 +108,8 @@ public class reSQLh extends SQLiteOpenHelper{
         database.execSQL(TABLE_RULES_CREATE);
         database.execSQL(TABLE_ACTIONS_CREATE);
         database.execSQL(TABLE_ACTIONHANDLERS_CREATE);
-        database.execSQL(TABLE_GROUPS_CREATE);
+        //todo implement groups
+        //database.execSQL(TABLE_GROUPS_CREATE);
     }
 
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {

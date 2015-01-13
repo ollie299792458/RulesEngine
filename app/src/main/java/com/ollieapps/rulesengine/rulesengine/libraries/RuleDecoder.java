@@ -80,7 +80,7 @@ public class RuleDecoder {
         }
     }
 
-    private ArrayList<String> getActionHandlers(Context context) {
+    public static ArrayList<String> getActionHandlers(Context context) {
         reSQLh dbHelper = new reSQLh(context);
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         Cursor result = db.query(reSQLh.TABLE_ACTIONHANDLERS,

@@ -1,15 +1,11 @@
 package com.ollieapps.rulesengine.ui;
 
 import android.app.Activity;
-import android.content.Intent;
-import android.content.IntentFilter;
 import android.os.Bundle;
-import android.support.v4.content.LocalBroadcastManager;
+import android.util.Log;
 import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
 
 import com.ollieapps.rulesengine.R;
@@ -20,6 +16,7 @@ import com.ollieapps.rulesengine.rulesengine.handles.StateMachineHandle;
 
 public class MainActivity extends Activity {
 
+    private static final String DEBUG_TAG = "TestActivity";
     private ReConfig reConfig;
 
     @Override
@@ -75,7 +72,7 @@ public class MainActivity extends Activity {
 
                 reConfig= new ReConfig(getApplicationContext());
                 reConfig.reCreateStateMachine(
-                        (String) (stateMachineName.getText()),
+                        stateMachineName.getText().toString(),
                         stateMachineHandle,
                         getApplicationContext());
 
@@ -89,19 +86,23 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 StateMachineHandle stateMachineHandle = new StateMachineHandle();
                 TextView stateMachineKey = (TextView) findViewById(R.id.stateMachineKey);
-                stateMachineHandle.load((String) stateMachineKey.getText(),getApplicationContext());
+                stateMachineHandle.load(stateMachineKey.getText().toString(),getApplicationContext());
 
-                TextView stateName = (TextView) findViewById(R.id.state);
+                TextView stateName = (TextView) findViewById(R.id.stateName);
                 StateHandle stateHandle = new StateHandle();
 
                 reConfig= new ReConfig(getApplicationContext());
                 reConfig.reAddState(
-                        (String) stateName.getText(),
+                        stateName.getText().toString(),
                         stateMachineHandle,
                         stateHandle,
                         getApplicationContext());
                 TextView stateKeyText = (TextView) findViewById(R.id.stateKey);
-                stateKeyText.setText(stateHandle.save());
+                try {
+                    stateKeyText.setText(stateHandle.save());
+                } catch (NullPointerException e){
+                    Log.e(DEBUG_TAG,e.toString());
+                }
             }
         });
         Button setInitialState = (Button) findViewById(R.id.initialState);
@@ -110,11 +111,11 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 StateMachineHandle stateMachineHandle = new StateMachineHandle();
                 TextView stateMachineKey = (TextView) findViewById(R.id.stateMachineKey);
-                stateMachineHandle.load((String) stateMachineKey.getText(),getApplicationContext());
+                stateMachineHandle.load(stateMachineKey.getText().toString(),getApplicationContext());
 
                 StateHandle stateHandle = new StateHandle();
                 TextView stateKey = (TextView) findViewById(R.id.stateKey);
-                stateHandle.load((String) stateKey.getText(),getApplicationContext());
+                stateHandle.load(stateKey.getText().toString(),getApplicationContext());
 
                 reConfig = new ReConfig(getApplicationContext());
                 reConfig.reSetInitialState(stateHandle,
@@ -123,7 +124,40 @@ public class MainActivity extends Activity {
             }
         });
         Button addRule = (Button) findViewById(R.id.rule);
-        addRule.findViewById()
+        addRule.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                StateMachineHandle stateMachineHandle = new StateMachineHandle();
+                TextView stateMachineKey = (TextView) findViewById(R.id.stateMachineKey);
+                stateMachineHandle.load(stateMachineKey.getText().toString(),getApplicationContext());
+
+                StateHandle stateHandle = new StateHandle();
+                TextView stateKey = (TextView) findViewById(R.id.stateKey);
+                stateHandle.load(stateKey.getText().toString(),getApplicationContext());
+
+                TextView eventName = (TextView) findViewById(R.id.eventName);
+                TextView actionStatement = (TextView) findViewById(R.id.actionStatement);
+
+                reConfig = new ReConfig(getApplicationContext());
+                reConfig.reAddRule(
+                        eventName.getText().toString(),
+                        actionStatement.getText().toString(),
+                        stateHandle,
+                        stateMachineHandle,
+                        getApplicationContext());
+            }
+        });
+        Button actionHandler = (Button) findViewById(R.id.actionHandler);
+        actionHandler.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                TextView actionHandlerName = (TextView) findViewById(R.id.actionHandlerName);
+
+                reConfig = new ReConfig(getApplicationContext());
+                reConfig.reRegisterActionHandler(actionHandlerName.getText().toString(),
+                        getApplicationContext());
+            }
+        });
     }
 
     @Override

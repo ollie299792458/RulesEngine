@@ -16,18 +16,17 @@ public class Validator {
         reSQLh dbHelper = new reSQLh(context);
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         Cursor cursor = db.query(reSQLh.TABLE_STATE_MACHINES,
-                new String[]{reSQLh.COLUMN_STATE_MACHINE_NAME,
-                        reSQLh.COLUMN_CURRENT_STATE,
-                        reSQLh.COLUMN_INITIAL_STATE},
-                reSQLh.COLUMN_STATE_MACHINE_NAME + " = " + stateMachineHandle.getStateMachine().getName() +" AND "
-                + reSQLh.COLUMN_INITIAL_STATE + " = " + stateMachineHandle.getStateMachine().getInitialState(),
+                new String[]{reSQLh.COLUMN_STATE_MACHINE_NAME},
+                reSQLh.COLUMN_STATE_MACHINE_NAME + " = '" + stateMachineHandle.getStateMachine().getName()+"'",
                 null,null,null,null);
-        if (cursor.getColumnCount()!=1) {
-            cursor.close();
-            return false;
-        } else {
+        cursor.moveToFirst();
+        if (cursor.getString(cursor.getColumnIndex(reSQLh.COLUMN_STATE_MACHINE_NAME))
+                .equals(stateMachineHandle.getStateMachine().getName())) {
             cursor.close();
             return true;
+        } else {
+            cursor.close();
+            return false;
         }
     }
 
@@ -37,11 +36,12 @@ public class Validator {
         Cursor cursor = db.query(reSQLh.TABLE_STATES,
                 new String[]{reSQLh.COLUMN_STATE_MACHINE_NAME,
                         reSQLh.COLUMN_STATE_NAME},
-                reSQLh.COLUMN_STATE_MACHINE_NAME + " = " + stateMachineHandle.getStateMachine().getName() +" AND "
-                        + reSQLh.COLUMN_STATE_NAME + " = " + stateHandle.getState().getName()+" AND "
-                        + reSQLh.COLUMN_STATE_ID + " = " + stateHandle.getState().getId(),
+                reSQLh.COLUMN_STATE_MACHINE_NAME + " = '" + stateMachineHandle.getStateMachine().getName() +"' AND "
+                        + reSQLh.COLUMN_STATE_NAME + " = '" + stateHandle.getState().getName()+"' AND "
+                        + reSQLh.COLUMN_STATE_ID + " = '" + stateHandle.getState().getId()+"'",
                 null,null,null,null);
-        if (cursor.getColumnCount()!=1) {
+        cursor.moveToFirst();
+        if (cursor.getCount()!=1) {
             cursor.close();
             return false;
         } else {

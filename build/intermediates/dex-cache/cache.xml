@@ -1,23 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<pre-dex-items>
+<items version="2" >
 
     <item
-        dex="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\app\build\intermediates\pre-dexed\debug\support-annotations-20.0.0-bcf0a823fa24f6d53f48a53cc62c98415c6e9292.jar"
-        jar="C:\Android Studio\sdk\extras\android\m2repository\com\android\support\support-annotations\20.0.0\support-annotations-20.0.0.jar"
+        jar="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\RulesEngine\app\build\intermediates\exploded-aar\com.android.support\support-v4\21.0.3\libs\internal_impl-21.0.3.jar"
         jumboMode="false"
-        revision="20.0.0"
-        sha1="9d9013e9ff35fc3756411e62873c363c70c638fa"/>
+        revision="21.1.2"
+        sha1="01ec05bfbafcc07646ba813000bf2ef11742dd03">
+        <dex dex="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\RulesEngine\app\build\intermediates\pre-dexed\debug\internal_impl-21.0.3-235f0b3c1baabbff027a2ca87f7e93dfe9aa5aba.jar" />
+    </item>
     <item
-        dex="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\app\build\intermediates\pre-dexed\debug\internal_impl-20.0.0-67d2cf3d92489ecb3498f6fd30ba4e538172b06d.jar"
-        jar="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\app\build\intermediates\exploded-aar\com.android.support\support-v4\20.0.0\libs\internal_impl-20.0.0.jar"
+        jar="C:\Android Studio\sdk\extras\android\m2repository\com\android\support\support-annotations\21.0.3\support-annotations-21.0.3.jar"
         jumboMode="false"
-        revision="20.0.0"
-        sha1="e40b3078e3fbd353c9f44da8df25a8fc0078209d"/>
+        revision="21.1.2"
+        sha1="4b74cefe1f0c1b819e7260c8627a14674e37fd35">
+        <dex dex="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\RulesEngine\app\build\intermediates\pre-dexed\debug\support-annotations-21.0.3-8fb507a13a7976e1df8a07327970df9509f4d519.jar" />
+    </item>
     <item
-        dex="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\app\build\intermediates\pre-dexed\debug\classes-9ffe8f060272fbceba809662bd142ff55d878b87.jar"
-        jar="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\app\build\intermediates\exploded-aar\com.android.support\support-v4\20.0.0\classes.jar"
+        jar="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\RulesEngine\app\build\intermediates\exploded-aar\com.android.support\support-v4\21.0.3\classes.jar"
         jumboMode="false"
-        revision="20.0.0"
-        sha1="8694693636ab36910c8100ce527c258ff3ebece0"/>
+        revision="21.1.2"
+        sha1="2c91c949a45a21cdecf26e03951e46c7beec9ad8">
+        <dex dex="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\RulesEngine\app\build\intermediates\pre-dexed\debug\classes-254fd69ed1a6f25d2e66b882295f85324ca81166.jar" />
+    </item>
 
-</pre-dex-items>
+</items>
