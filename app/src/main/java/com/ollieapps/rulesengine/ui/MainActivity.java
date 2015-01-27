@@ -1,6 +1,7 @@
 package com.ollieapps.rulesengine.ui;
 
 import android.app.Activity;
+import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -17,147 +18,43 @@ import com.ollieapps.rulesengine.rulesengine.handles.StateMachineHandle;
 public class MainActivity extends Activity {
 
     private static final String DEBUG_TAG = "TestActivity";
-    private ReConfig reConfig;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        Button initialise = (Button) findViewById(R.id.initialise);
-        initialise.setOnClickListener(new View.OnClickListener() {
+        Button testFunctionCreation = (Button) findViewById(R.id.testFunction);
+        Button testScriptCreation = (Button) findViewById(R.id.testScript);
+        testFunctionCreation.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                reConfig= new ReConfig(getApplicationContext());
-                reConfig.reInitialise(getApplicationContext());
+                testFunctionCreationMethod();
             }
         });
-        Button reInitialise = (Button) findViewById(R.id.reInitialise);
-        reInitialise.setOnClickListener(new View.OnClickListener() {
+        testScriptCreation.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                reConfig= new ReConfig(getApplicationContext());
-                reConfig.reReinitialise(getApplicationContext());
+                testScriptCreationMethod();
             }
         });
-        Button shutdown = (Button) findViewById(R.id.shutdown);
-        shutdown.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                reConfig= new ReConfig(getApplicationContext());
-                reConfig.reShutdown();
-            }
-        });
-        Button start = (Button) findViewById(R.id.start);
-        start.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                reConfig = new ReConfig(getApplicationContext());
-                reConfig.reStart(getApplicationContext());
-            }
-        });
-        Button stop = (Button) findViewById(R.id.stop);
-        stop.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                reConfig=new ReConfig(getApplicationContext());
-                reConfig.reStop(getApplicationContext());
-            }
-        });
-        Button stateMachineCreate = (Button) findViewById(R.id.stateMachine);
-        stateMachineCreate.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                StateMachineHandle stateMachineHandle = new StateMachineHandle();
-                TextView stateMachineName = (TextView) findViewById(R.id.stateMacineName);
+    }
 
-                reConfig= new ReConfig(getApplicationContext());
-                reConfig.reCreateStateMachine(
-                        stateMachineName.getText().toString(),
-                        stateMachineHandle,
-                        getApplicationContext());
+    private void testFunctionCreationMethod() {
+        Context context = getApplicationContext();
+        ReConfig reConfig = new ReConfig(context);
+        reConfig.reInitialise(context);
+        StateMachineHandle barryHandle = new StateMachineHandle();
+        reConfig.reCreateStateMachine("barry",barryHandle,context);
+        StateHandle asleepHandle = new StateHandle();
+        reConfig.reAddState("asleep",barryHandle,asleepHandle,context);
+        reConfig.reAddRule("well_rested","BEGIN GOTO \"awake\": ALERT \"BARRY_IS_UP\": END",asleepHandle,barryHandle,context);
+        StateHandle awakeHandle = new StateHandle();
+        reConfig.reAddState("awake",barryHandle,awakeHandle,context);
+        reConfig.reAddRule("tired","GOTO \"well_rested\"",awakeHandle,barryHandle,context);
+    }
 
-                TextView stateMachineKeyText = (TextView) findViewById(R.id.stateMachineKey);
-                stateMachineKeyText.setText(stateMachineHandle.save());
-            }
-        });
-        Button stateCreate = (Button) findViewById(R.id.state);
-        stateCreate.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                StateMachineHandle stateMachineHandle = new StateMachineHandle();
-                TextView stateMachineKey = (TextView) findViewById(R.id.stateMachineKey);
-                stateMachineHandle.load(stateMachineKey.getText().toString(),getApplicationContext());
+    private void testScriptCreationMethod() {
 
-                TextView stateName = (TextView) findViewById(R.id.stateName);
-                StateHandle stateHandle = new StateHandle();
-
-                reConfig= new ReConfig(getApplicationContext());
-                reConfig.reAddState(
-                        stateName.getText().toString(),
-                        stateMachineHandle,
-                        stateHandle,
-                        getApplicationContext());
-                TextView stateKeyText = (TextView) findViewById(R.id.stateKey);
-                try {
-                    stateKeyText.setText(stateHandle.save());
-                } catch (NullPointerException e){
-                    Log.e(DEBUG_TAG,e.toString());
-                }
-            }
-        });
-        Button setInitialState = (Button) findViewById(R.id.initialState);
-        setInitialState.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                StateMachineHandle stateMachineHandle = new StateMachineHandle();
-                TextView stateMachineKey = (TextView) findViewById(R.id.stateMachineKey);
-                stateMachineHandle.load(stateMachineKey.getText().toString(),getApplicationContext());
-
-                StateHandle stateHandle = new StateHandle();
-                TextView stateKey = (TextView) findViewById(R.id.stateKey);
-                stateHandle.load(stateKey.getText().toString(),getApplicationContext());
-
-                reConfig = new ReConfig(getApplicationContext());
-                reConfig.reSetInitialState(stateHandle,
-                        stateMachineHandle,
-                        getApplicationContext());
-            }
-        });
-        Button addRule = (Button) findViewById(R.id.rule);
-        addRule.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                StateMachineHandle stateMachineHandle = new StateMachineHandle();
-                TextView stateMachineKey = (TextView) findViewById(R.id.stateMachineKey);
-                stateMachineHandle.load(stateMachineKey.getText().toString(),getApplicationContext());
-
-                StateHandle stateHandle = new StateHandle();
-                TextView stateKey = (TextView) findViewById(R.id.stateKey);
-                stateHandle.load(stateKey.getText().toString(),getApplicationContext());
-
-                TextView eventName = (TextView) findViewById(R.id.eventName);
-                TextView actionStatement = (TextView) findViewById(R.id.actionStatement);
-
-                reConfig = new ReConfig(getApplicationContext());
-                reConfig.reAddRule(
-                        eventName.getText().toString(),
-                        actionStatement.getText().toString(),
-                        stateHandle,
-                        stateMachineHandle,
-                        getApplicationContext());
-            }
-        });
-        Button actionHandler = (Button) findViewById(R.id.actionHandler);
-        actionHandler.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TextView actionHandlerName = (TextView) findViewById(R.id.actionHandlerName);
-
-                reConfig = new ReConfig(getApplicationContext());
-                reConfig.reRegisterActionHandler(actionHandlerName.getText().toString(),
-                        getApplicationContext());
-            }
-        });
     }
 
     @Override

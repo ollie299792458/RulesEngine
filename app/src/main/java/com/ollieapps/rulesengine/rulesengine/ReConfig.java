@@ -136,8 +136,8 @@ public class ReConfig {
             dataSource.close();
             return result;
         }  else if (initialised){
-            Log.i(DataSource.RE_TAG,"Rules Engine is already stopped");
-            return Status.RE_STATUS_NOT_RUNNING;
+            Log.i(DataSource.RE_TAG,"Rules Engine is running");
+            return Status.RE_STATUS_IS_RUNNING;
         } else {
             Log.e(DataSource.RE_TAG,"Rules Engine isn't initialised");
             return Status.RE_STATUS_NOT_INITIALISED;
@@ -152,8 +152,8 @@ public class ReConfig {
             dataSource.close();
             return result;
         }  else if (initialised){
-            Log.i(DataSource.RE_TAG,"Rules Engine is already stopped");
-            return Status.RE_STATUS_NOT_RUNNING;
+            Log.i(DataSource.RE_TAG,"Rules Engine is running");
+            return Status.RE_STATUS_IS_RUNNING;
         } else {
             Log.e(DataSource.RE_TAG,"Rules Engine isn't initialised");
             return Status.RE_STATUS_NOT_INITIALISED;
@@ -168,8 +168,8 @@ public class ReConfig {
             dataSource.close();
             return result;
         }  else if (initialised){
-            Log.i(DataSource.RE_TAG,"Rules Engine is already stopped");
-            return Status.RE_STATUS_NOT_RUNNING;
+            Log.i(DataSource.RE_TAG,"Rules Engine is running");
+            return Status.RE_STATUS_IS_RUNNING;
         } else {
             Log.e(DataSource.RE_TAG,"Rules Engine isn't initialised");
             return Status.RE_STATUS_NOT_INITIALISED;
@@ -183,8 +183,8 @@ public class ReConfig {
             dataSource.close();
             return result;
         }  else if (initialised){
-            Log.i(DataSource.RE_TAG,"Rules Engine is already stopped");
-            return Status.RE_STATUS_NOT_RUNNING;
+            Log.i(DataSource.RE_TAG,"Rules Engine is running");
+            return Status.RE_STATUS_IS_RUNNING;
         } else {
             Log.e(DataSource.RE_TAG,"Rules Engine isn't initialised");
             return Status.RE_STATUS_NOT_INITIALISED;
@@ -199,8 +199,8 @@ public class ReConfig {
             dataSource.close();
             return result;
         }  else if (initialised){
-            Log.i(DataSource.RE_TAG,"Rules Engine is already stopped");
-            return Status.RE_STATUS_NOT_RUNNING;
+            Log.i(DataSource.RE_TAG,"Rules Engine is running");
+            return Status.RE_STATUS_IS_RUNNING;
         } else {
             Log.e(DataSource.RE_TAG,"Rules Engine isn't initialised");
             return Status.RE_STATUS_NOT_INITIALISED;
@@ -215,8 +215,8 @@ public class ReConfig {
             dataSource.close();
             return result;
         }  else if (initialised){
-            Log.i(DataSource.RE_TAG,"Rules Engine is already stopped");
-            return Status.RE_STATUS_NOT_RUNNING;
+            Log.i(DataSource.RE_TAG,"Rules Engine is running");
+            return Status.RE_STATUS_IS_RUNNING;
         } else {
             Log.e(DataSource.RE_TAG,"Rules Engine isn't initialised");
             return Status.RE_STATUS_NOT_INITIALISED;
@@ -225,11 +225,11 @@ public class ReConfig {
 
     public Status reAcceptScript(String fileName, Context context) {
         if (!running&&initialised) {
-            //todo add something
+            //todo add something save title and version
             return Status.RE_STATUS_OK;
         }  else if (initialised){
-            Log.i(DataSource.RE_TAG,"Rules Engine is already stopped");
-            return Status.RE_STATUS_NOT_RUNNING;
+            Log.i(DataSource.RE_TAG,"Rules Engine is running");
+            return Status.RE_STATUS_IS_RUNNING;
         } else {
             Log.e(DataSource.RE_TAG,"Rules Engine isn't initialised");
             return Status.RE_STATUS_NOT_INITIALISED;
