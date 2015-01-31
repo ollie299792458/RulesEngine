@@ -42,7 +42,9 @@ public class MainActivity extends Activity {
     private void testFunctionCreationMethod() {
         Context context = getApplicationContext();
         ReConfig reConfig = new ReConfig(context);
+        reConfig.reStop(context);
         reConfig.reInitialise(context);
+        reConfig.reRegisterActionHandler("YAWN",context);
         StateMachineHandle barryHandle = new StateMachineHandle();
         reConfig.reCreateStateMachine("barry",barryHandle,context);
         StateHandle asleepHandle = new StateHandle();
@@ -50,10 +52,16 @@ public class MainActivity extends Activity {
         reConfig.reAddRule("well_rested","BEGIN GOTO \"awake\": ALERT \"BARRY_IS_UP\": END",asleepHandle,barryHandle,context);
         StateHandle awakeHandle = new StateHandle();
         reConfig.reAddState("awake",barryHandle,awakeHandle,context);
-        reConfig.reAddRule("tired","GOTO \"well_rested\"",awakeHandle,barryHandle,context);
+        reConfig.reAddRule("tired","BEGIN GOTO \"well_rested\": YAWN \"Loudly\": END",awakeHandle,barryHandle,context);
+        reConfig.reSetInitialState(awakeHandle,barryHandle,context);
+        reConfig.reStart(context);
+
     }
 
     private void testScriptCreationMethod() {
+        String fileName = "TEST_FILE";
+        String script = "# Example state machine \n\n" +
+                "TITLE \"Example\" VERSION \"1.0\" MACHINE \"SENSOR_MONITOR\" STATE \"Base\" ON \"PIR\" GOTO \"Elevated\" ON \"DOOR\" GOTO \"Trigger\" STATE \"Elevated\" ON \"ENTER\" TIMEOUT 10 ON \"TIMEOUT\" GOTO \"Base\" ON \"PIR\" GOTO \"Trigger\" ON \"DOOR\" GOTO \"Trigger\" STATE \"Trigger\" ON \"ENTER\" BEGIN ALERT \"Room Sensors\": SOUND \"BELL\": GOTO \"Base\": EN";
 
     }
 

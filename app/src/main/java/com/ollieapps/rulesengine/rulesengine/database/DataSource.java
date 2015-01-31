@@ -63,7 +63,7 @@ public class DataSource {
             return Status.RE_STATUS_BAD_MACHINE_NAME;
         } else {
             check.close();
-            StateMachine stateMachine = new StateMachine(stateMachineName,null,null);;
+            StateMachine stateMachine = new StateMachine(stateMachineName,null,null);
             stateMachineHandle.setStateMachine(stateMachine);
 
             ContentValues values = new ContentValues();
@@ -168,9 +168,9 @@ public class DataSource {
                 Cursor check = db.query(reSQLh.TABLE_STATES,
                         new String[]{reSQLh.COLUMN_STATE_ID},
                         reSQLh.COLUMN_STATE_MACHINE_NAME + " = '"
-                                + stateMachineHandle.getStateMachine().getName() + " AND "
+                                + stateMachineHandle.getStateMachine().getName() + "' AND "
                                 + reSQLh.COLUMN_STATE_ID + " = '"
-                                + stateHandle.getState().getName()+"'",
+                                + stateHandle.getState().getId()+"'",
                         null, null, null, null);
 
                 if (check.getCount() != 1) {
@@ -339,10 +339,10 @@ public class DataSource {
         values.put(reSQLh.COLUMN_ACTIONHANDLER_NAME,actionName);
         try {
             db.insert(reSQLh.TABLE_ACTIONHANDLERS, null, values);
-            Log.i(DB_TAG, "Action handler registered with name: '"+actionName+"'");
+            Log.i(RE_TAG, "Action handler registered with name: '"+actionName+"'");
             return Status.RE_STATUS_OK;
         } catch (Exception e){
-            Log.d(DB_TAG, "Action handler already exists: '"+actionName+"'");
+            Log.e(RE_TAG, "Action handler already exists: '"+actionName+"'");
             return Status.RE_STATUS_NAME_NOT_UNIQUE;
         }
     }

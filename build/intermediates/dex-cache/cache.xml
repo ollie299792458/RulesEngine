@@ -22,5 +22,12 @@
         sha1="2c91c949a45a21cdecf26e03951e46c7beec9ad8">
         <dex dex="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\RulesEngine\app\build\intermediates\pre-dexed\debug\classes-254fd69ed1a6f25d2e66b882295f85324ca81166.jar" />
     </item>
+    <item
+        jar="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\RulesEngine\app\build\intermediates\exploded-aar\com.android.support\appcompat-v7\21.0.3\classes.jar"
+        jumboMode="false"
+        revision="21.1.2"
+        sha1="81d42bf983a8741f4888a6e333e454e4a5e0eeb7">
+        <dex dex="C:\Android Studio\RulesEngine\RulesEngine\Prototype\RulesEngine\RulesEngine\app\build\intermediates\pre-dexed\debug\classes-19b5c556c7fbdcd458f9a00a138f9a53fd5d3479.jar" />
+    </item>
 
 </items>

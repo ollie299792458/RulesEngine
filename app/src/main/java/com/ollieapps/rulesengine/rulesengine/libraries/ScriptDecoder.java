@@ -118,7 +118,6 @@ public class ScriptDecoder {
         reConfig.reCreateStateMachine(stateMachineName,stateMachineHandle,context);
         handleStates(script,stateMachineHandle);
     }
-
     private void handleStates(String script, StateMachineHandle stateMachineHandle) {
         Pattern statePattern = Pattern.compile(stateRegex);
         Matcher stateMatcher = statePattern.matcher(script);
