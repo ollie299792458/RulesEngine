@@ -14,6 +14,8 @@ import com.ollieapps.rulesengine.rulesengine.ReConfig;
 import com.ollieapps.rulesengine.rulesengine.handles.StateHandle;
 import com.ollieapps.rulesengine.rulesengine.handles.StateMachineHandle;
 
+import java.io.FileOutputStream;
+
 
 public class MainActivity extends Activity {
 
@@ -60,9 +62,23 @@ public class MainActivity extends Activity {
 
     private void testScriptCreationMethod() {
         String fileName = "TEST_FILE";
-        String script = "# Example state machine \n\n" +
-                "TITLE \"Example\" VERSION \"1.0\" MACHINE \"SENSOR_MONITOR\" STATE \"Base\" ON \"PIR\" GOTO \"Elevated\" ON \"DOOR\" GOTO \"Trigger\" STATE \"Elevated\" ON \"ENTER\" TIMEOUT 10 ON \"TIMEOUT\" GOTO \"Base\" ON \"PIR\" GOTO \"Trigger\" ON \"DOOR\" GOTO \"Trigger\" STATE \"Trigger\" ON \"ENTER\" BEGIN ALERT \"Room Sensors\": SOUND \"BELL\": GOTO \"Base\": EN";
-
+        String script = "  # Example state machine \n\n" +
+                "TITLE \"Example\" VERSION \"1.0\" MACHINE \"SENSOR_MONITOR\" STATE \"Base\" ON \"PIR\" GOTO \"Elevated\" ON \"DOOR\" GOTO \"Trigger\" STATE \"Elevated\" ON \"ENTER\" TIMEOUT 10 ON \"TIMEOUT\" GOTO \"Base\" ON \"PIR\" GOTO \"Trigger\" ON \"DOOR\" GOTO \"Trigger\" STATE \"Trigger\" ON \"ENTER\" BEGIN ALERT \"Room Sensors\": SOUND \"BELL\": GOTO \"Base\": END";
+        FileOutputStream outputStream;
+        try {
+            outputStream = openFileOutput(fileName, Context.MODE_PRIVATE);
+            outputStream.write(script.getBytes());
+            outputStream.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        Context context = getApplicationContext();
+        ReConfig reConfig = new ReConfig(context);
+        reConfig.reStop(context);
+        reConfig.reInitialise(context);
+        reConfig.reRegisterActionHandler("SOUND",context);
+        reConfig.reAcceptScript(fileName,context);
+        reConfig.reStart(context);
     }
 
     @Override

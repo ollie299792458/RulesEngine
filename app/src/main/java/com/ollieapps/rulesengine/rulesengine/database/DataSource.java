@@ -242,6 +242,7 @@ public class DataSource {
                         ArrayList<Action> actions = decoder.getActions();
                         ContentValues values = new ContentValues();
 
+                        values.put(reSQLh.COLUMN_STATE_ID,stateHandle.getState().getId());
                         values.put(reSQLh.COLUMN_EVENT_NAME, eventName);
 
                         long ruleId = db.insert(reSQLh.TABLE_RULES, null,
@@ -270,7 +271,7 @@ public class DataSource {
             }
         }
     }
-    //todo add static names for alert etc
+
     public Status initialise() {
         Log.v(DB_TAG,"Action handler table reset");
         db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_ACTIONHANDLERS);
@@ -300,7 +301,6 @@ public class DataSource {
         values.put(reSQLh.COLUMN_ACTIONHANDLER_NAME,GOTO);
 
         db.insert(reSQLh.TABLE_ACTIONHANDLERS,null,values);
-
         return result;
     }
 
@@ -459,6 +459,24 @@ public class DataSource {
                 reSQLh.COLUMN_STATE_MACHINE_NAME+" = "+stateMachineName,null);
 
         raiseEvent(ENTER,null,stateMachineName);
+        return Status.RE_STATUS_OK;
+    }
+
+    public Status shutdown() {
+        Log.v(DB_TAG,"State machine table deleted");
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_STATE_MACHINES);
+
+        Log.v(DB_TAG,"State table deleted");
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_STATES);
+
+        Log.v(DB_TAG,"Events table deleted");
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_RULES);
+
+        Log.v(DB_TAG,"Actions table deleted");
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_ACTIONS);
+
+        Log.v(DB_TAG,"Action handler table deleted");
+        db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_ACTIONHANDLERS);
         return Status.RE_STATUS_OK;
     }
 }

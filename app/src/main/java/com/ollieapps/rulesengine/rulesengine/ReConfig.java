@@ -8,6 +8,7 @@ import com.ollieapps.rulesengine.rulesengine.database.DataSource;
 import com.ollieapps.rulesengine.rulesengine.enumerations.Status;
 import com.ollieapps.rulesengine.rulesengine.handles.StateHandle;
 import com.ollieapps.rulesengine.rulesengine.handles.StateMachineHandle;
+import com.ollieapps.rulesengine.rulesengine.libraries.ScriptDecoder;
 
 /**
  * Created by Oliver on 08/10/2014.
@@ -59,11 +60,20 @@ public class ReConfig {
         }
     }
 
-    //todo is this necessary?
-    public Status reShutdown() {
+    public Status reShutdown(Context context) {
         if (!running&&initialised){
+            dataSource = new DataSource();
+            dataSource.open(context);
+            Status result = dataSource.shutdown();
+            dataSource.close();
+
+            SharedPreferences sp = context.getSharedPreferences(SHARED_PREFERENCES_KEY,Context.MODE_PRIVATE);
+            SharedPreferences.Editor e = sp.edit();
+            e.putBoolean(INITIALISED, false);
+            e.apply();
+
             Log.i(DataSource.RE_TAG,"Rules Engine shutdown");
-            return Status.RE_STATUS_OK;
+            return result;
         } else if (initialised){
             Log.e(DataSource.RE_TAG,"Rules Engine is running");
             return Status.RE_STATUS_IS_RUNNING;
@@ -206,7 +216,6 @@ public class ReConfig {
             return Status.RE_STATUS_NOT_INITIALISED;
         }
     }
-    //todo make string
     public Status reRegisterActionHandler(String actionName, Context context) {
         if (!running&&initialised) {
             dataSource = new DataSource();
@@ -225,7 +234,10 @@ public class ReConfig {
 
     public Status reAcceptScript(String fileName, Context context) {
         if (!running&&initialised) {
-            //todo add something save title and version
+            ScriptDecoder scriptDecoder = new ScriptDecoder(fileName,context);
+            scriptDecoder.decode();
+            scriptTitle=scriptDecoder.scriptTitle;
+            scriptVersion=scriptDecoder.scriptVersion;
             return Status.RE_STATUS_OK;
         }  else if (initialised){
             Log.i(DataSource.RE_TAG,"Rules Engine is running");

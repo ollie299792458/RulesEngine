@@ -22,6 +22,8 @@ import java.util.regex.Pattern;
  * Created by Oliver on 23/12/2014.
  */
 public class ScriptDecoder {
+
+    //todo add log statements;
     private static final String FILEREADER_TAG = "RulesEngineScriptReader";
     private final Context context;
     private final String fileName;
@@ -41,39 +43,30 @@ public class ScriptDecoder {
             return result;
         } else {
             script = script.trim();
-            String[] lines = script.split("\n");
-            for (int i =0;i<lines.length;i++){
-                lines[i]=lines[i].trim();
-                if (lines[i].length()!=0){
-                    if (lines[i].charAt(0)=='#'){
-                        lines[i]="";
-                    }
-                }
-            }
+            script = script.replaceAll("#.*?\n","");
 
-            script = Arrays.toString(lines);
             actionHandlers = RuleDecoder.getActionHandlers(context);
             String aHR = getActionHandlersRegex(actionHandlers);
 
-            ahRegex ="(\\s+"+aHR + "\\s+)|" +
-                    "(BEGIN\\s+" +
-                        "(\\s+"+aHR + "\\s*:\\s+)*" +
-                    "END)";
+            ahRegex ="((\\s*("+aHR + ")\\s*)|" +
+                    "(\\s*BEGIN\\s*" +
+                        "(\\s*("+aHR + ")\\s*:\\s*)*" +
+                    "END))";
 
-            onRegex = "\\s*(ON\\s*\".+\"" +
+            onRegex = "\\s*(ON\\s*\".+?\"" +
                     ahRegex +"*\\s*)";
 
-            stateRegex = "\\s*(STATE\\s*\".+\"" +
+            stateRegex = "\\s*(STATE\\s*\".+?\"" +
                     onRegex+"*\\s*)";
 
-            stateMachineRegex="\\s*(MACHINE\\s*\".+\"" +
+            stateMachineRegex="(MACHINE\\s*\".+?\"" +
                     stateRegex+"*\\s*)";
 
             if (script.matches(
                     titleRegex +
                     versionRegex +
                     stateMachineRegex+
-                    ")*\\s*$"
+                    "*$"
             )) {
                 getTitle(script);
                 script=removeTitle(script);
@@ -81,24 +74,24 @@ public class ScriptDecoder {
                 script=removeVersion(script);
                 handleStateMachines(script);
 
-                //todo set version and title to reConfig;
+                Log.i(DataSource.RE_TAG,"Script accepted: "+fileName);
                 return Status.RE_STATUS_OK;
             } else {
-                Log.e(FILEREADER_TAG,"Bad script");
+                Log.e(DataSource.RE_TAG,"Bad script: "+fileName);
                 return Status.RE_STATUS_BAD_SCRIPT_COMMAND;
             }
         }
     }
 
-    private static String titleRegex = "^\\s*TITLE\\s*\".+\"\\s*";
-    private static String versionRegex = "\\s*VERSION\\s*\".+\"\\s*";
+    private static String titleRegex = "^\\s*TITLE\\s*\".+?\"\\s*";
+    private static String versionRegex = "\\s*VERSION\\s*\".+?\"\\s*";
     private static String stateMachineRegex;
     private static String stateRegex;
     private static String onRegex;
     private static String ahRegex;
-    private static String stateMachineNameRegex = "^\\s*MACHINE\\s*\".+\"";
-    private static String stateNameRegex = "^\\s*STATE\\s*\".+\"";
-    private static String eventNameRegex ="^\\s*ON\\s*\".+\"";
+    private static String stateMachineNameRegex = "^\\s*MACHINE\\s*\".+?\"";
+    private static String stateNameRegex = "^\\s*STATE\\s*\".+?\"";
+    private static String eventNameRegex ="^\\s*ON\\s*\".+?\"";
 
 
 
@@ -229,28 +222,38 @@ public class ScriptDecoder {
     }
 
     private String removeTitle(String input) {
-        return input.replaceAll("^TITLE\\s*\".+\"\\s*","");
+        return input.replaceAll(titleRegex,"");
     }
 
 
     private String removeVersion(String input) {
-        return input.replaceAll("^\\s*VERSION\\s*\".+\"\\s*","");
+        return input.replaceAll("^"+versionRegex,"");
     }
 
     private String getActionHandlersRegex(ArrayList<String> actionHandlers) {
         String result = "";
+        ArrayList<String> bracketContents = getBracketContents(actionHandlers);
+        for (int i =0;i<bracketContents.size()-2;i++){
+            result=result+"("+bracketContents.get(i)+")|";
+        }
+        result=result+"("+bracketContents.get(bracketContents.size()-1)+")";
+        return result;
+    }
+
+    private ArrayList<String> getBracketContents(ArrayList<String> actionHandlers) {
+        ArrayList<String> bracketContents = new ArrayList<>();
         for (int i =0;i<actionHandlers.size();i++){
             if (actionHandlers.get(i).equals(DataSource.TIMEOUT)){
-                result=result+"|(" + actionHandlers.get(i).trim() + "\\s+\\d+)";
+                bracketContents.add(actionHandlers.get(i).trim() + "\\s*\\d+");
             } else {
                 if (actionHandlers.get(i).equals(DataSource.EVENT)){
-                    result=result+"|("+actionHandlers.get(i).trim()+"\\s+(\".+\"){1,2})";
+                    bracketContents.add(actionHandlers.get(i).trim()+"\\s*(\".+?\"){1,2}");
                 } else {
-                    result = result + "|(" + actionHandlers.get(i).trim() + "\\s+\".+\")";
+                    bracketContents.add(actionHandlers.get(i).trim() + "\\s*\".+?\"");
                 }
             }
         }
-        return result;
+        return bracketContents;
     }
 
     private Status getFile() {

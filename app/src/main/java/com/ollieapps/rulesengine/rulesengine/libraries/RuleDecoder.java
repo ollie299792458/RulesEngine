@@ -88,11 +88,14 @@ public class RuleDecoder {
                 null,null,null,null,null);
         result.moveToFirst();
         ArrayList<String> actionHandlers = new ArrayList<String>(result.getCount());
-        for (int i = 0; i<result.getCount();i++){
+        for (int i = 0; i<result.getCount()+1;i++){
             actionHandlers.add(
                     result.getString(
                             result.getColumnIndex(
                                     reSQLh.COLUMN_ACTIONHANDLER_NAME)));
+            if (i<result.getCount()-1) {
+                result.moveToNext();
+            }
         }
         return actionHandlers;
     }
