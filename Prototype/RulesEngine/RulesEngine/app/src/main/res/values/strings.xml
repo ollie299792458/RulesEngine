@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">RulesEngine</string>
+    <string name="hello_world">Hello world!</string>
+    <string name="action_settings">Settings</string>
+    <string name="main_service_name">MainREService</string>
+    <string name="title_activity_display">DisplayActivity</string>
+    <string name="send_script">Execute</string>
+    <string name="debugCommand">Enter rule command [debug]:</string>
+
+</resources>
