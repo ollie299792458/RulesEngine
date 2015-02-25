@@ -109,8 +109,12 @@ public class ReConfig {
             SharedPreferences.Editor e = sp.edit();
             e.putBoolean(RUNNING, true);
             e.apply();
+            dataSource = new DataSource();
+            dataSource.open(context);
+            Status result = dataSource.setCurrentStates();
+            dataSource.close();
             Log.i(DataSource.RE_TAG,"Rules engine started");
-            return Status.RE_STATUS_OK;
+            return result;
         }  else if (initialised){
             Log.i(DataSource.RE_TAG,"Rules Engine is already running");
             return Status.RE_STATUS_IS_RUNNING;

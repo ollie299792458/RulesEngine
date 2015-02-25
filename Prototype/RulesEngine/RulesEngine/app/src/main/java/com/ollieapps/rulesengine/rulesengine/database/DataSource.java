@@ -2,10 +2,12 @@ package com.ollieapps.rulesengine.rulesengine.database;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
+import com.ollieapps.rulesengine.rulesengine.ReConfig;
 import com.ollieapps.rulesengine.rulesengine.ReEvent;
 import com.ollieapps.rulesengine.rulesengine.enumerations.Status;
 import com.ollieapps.rulesengine.rulesengine.handles.StateHandle;
@@ -348,103 +350,108 @@ public class DataSource {
             return Status.RE_STATUS_NAME_NOT_UNIQUE;
         }
     }
-    //todo add groups and proper responses, add threading of timeout; and enter event
+    //todo add running checking
     public Status raiseEvent(String eventName, String eventSource, String stateMachineName, String stateName) {
-        Log.i(RE_TAG,"Event: '"+eventName+"' with source: '"+eventSource+"' triggered");
-        String rawQuery = "SELECT "
-                + reSQLh.TABLE_STATE_MACHINES+"."
-                +reSQLh.COLUMN_STATE_MACHINE_NAME+ ", "
+        SharedPreferences sp = context.getSharedPreferences(ReConfig.SHARED_PREFERENCES_KEY,Context.MODE_PRIVATE);
+        boolean running = sp.getBoolean(ReConfig.RUNNING,false);
+        if (running) {
+            Log.i(RE_TAG, "Event: '" + eventName + "' with source: '" + eventSource + "' triggered");
+            String rawQuery = "SELECT "
+                    + reSQLh.TABLE_STATE_MACHINES + "."
+                    + reSQLh.COLUMN_STATE_MACHINE_NAME + ", "
 
-                + reSQLh.TABLE_STATES+"."
-                +reSQLh.COLUMN_STATE_NAME+", "
+                    + reSQLh.TABLE_STATES + "."
+                    + reSQLh.COLUMN_STATE_NAME + ", "
 
-                + reSQLh.TABLE_ACTIONHANDLERS+"."
-                +reSQLh.COLUMN_ACTIONHANDLER_NAME + ", "
+                    + reSQLh.TABLE_ACTIONHANDLERS + "."
+                    + reSQLh.COLUMN_ACTIONHANDLER_NAME + ", "
 
-                + reSQLh.TABLE_ACTIONS+"."
-                +reSQLh.COLUMN_VALUE+", "
+                    + reSQLh.TABLE_ACTIONS + "."
+                    + reSQLh.COLUMN_VALUE + ", "
 
-                + reSQLh.TABLE_ACTIONS+"."
-                +reSQLh.COLUMN_SOURCE_NAME+" "
+                    + reSQLh.TABLE_ACTIONS + "."
+                    + reSQLh.COLUMN_SOURCE_NAME + " "
 
-                + "FROM "
-                + reSQLh.TABLE_ACTIONS + ", "
-                + reSQLh.TABLE_ACTIONHANDLERS+", "
-                + reSQLh.TABLE_STATES+", "
-                + reSQLh.TABLE_STATE_MACHINES+" "
+                    + "FROM "
+                    + reSQLh.TABLE_ACTIONS + " "
 
-                + "INNER JOIN "
-                + reSQLh.TABLE_RULES + " "
-                + "ON ("
-                + reSQLh.TABLE_ACTIONS+"."+reSQLh.COLUMN_RULE_ID + " "
-                + "AND "
-                + reSQLh.TABLE_RULES+"."+reSQLh.COLUMN_RULE_ID+") "
+                    + "INNER JOIN "
+                    + reSQLh.TABLE_RULES + " "
+                    + "ON ("
+                    + reSQLh.TABLE_ACTIONS + "." + reSQLh.COLUMN_RULE_ID + " "
+                    + "AND "
+                    + reSQLh.TABLE_RULES + "." + reSQLh.COLUMN_RULE_ID + ") "
 
-                + "INNER JOIN "
-                + reSQLh.TABLE_ACTIONHANDLERS + " "
-                + "ON ("
-                + reSQLh.TABLE_ACTIONS+"."+reSQLh.COLUMN_ACTIONHANDLER_NAME + " "
-                + "AND "
-                + reSQLh.TABLE_ACTIONHANDLERS+"."+reSQLh.COLUMN_ACTIONHANDLER_NAME+") "
+                    + "INNER JOIN "
+                    + reSQLh.TABLE_ACTIONHANDLERS + " "
+                    + "ON ("
+                    + reSQLh.TABLE_ACTIONS + "." + reSQLh.COLUMN_ACTIONHANDLER_NAME + " "
+                    + "AND "
+                    + reSQLh.TABLE_ACTIONHANDLERS + "." + reSQLh.COLUMN_ACTIONHANDLER_NAME + ") "
 
-                + "INNER JOIN "
-                + reSQLh.TABLE_STATES + " "
-                + "ON ("
-                + reSQLh.TABLE_STATES+"."+reSQLh.COLUMN_STATE_ID + " "
-                + "AND "
-                + reSQLh.TABLE_ACTIONS+"."+reSQLh.COLUMN_STATE_ID+") "
+                    + "INNER JOIN "
+                    + reSQLh.TABLE_STATES + " "
+                    + "ON ("
+                    + reSQLh.TABLE_STATES + "." + reSQLh.COLUMN_STATE_ID + " "
+                    + "AND "
+                    + reSQLh.TABLE_RULES + "." + reSQLh.COLUMN_STATE_ID + ") "
 
-                + "INNER JOIN "
-                + reSQLh.TABLE_STATE_MACHINES + " "
-                + "ON ("
-                + reSQLh.TABLE_STATES+"."+reSQLh.COLUMN_STATE_MACHINE_NAME + " "
-                + "AND "
-                + reSQLh.TABLE_STATE_MACHINES+"."+reSQLh.COLUMN_STATE_MACHINE_NAME+") "
+                    + "INNER JOIN "
+                    + reSQLh.TABLE_STATE_MACHINES + " "
+                    + "ON ("
+                    + reSQLh.TABLE_STATES + "." + reSQLh.COLUMN_STATE_MACHINE_NAME + " "
+                    + "AND "
+                    + reSQLh.TABLE_STATE_MACHINES + "." + reSQLh.COLUMN_STATE_MACHINE_NAME + ") "
 
-                + "WHERE ("
-                + reSQLh.TABLE_RULES+"."+reSQLh.COLUMN_EVENT_NAME+ " "
-                + "= "
-                + "'"+eventName.trim() + "') "
-                + "AND ("
-                + reSQLh.TABLE_STATE_MACHINES+"."
-                + reSQLh.COLUMN_CURRENT_STATE+" "
-                + "= "
-                + reSQLh.TABLE_STATE_MACHINES+"."
-                + reSQLh.COLUMN_STATE_ID+") ";
-        if (stateMachineName != null) {
-            if (!stateMachineName.isEmpty()) {
-                rawQuery = rawQuery + " AND ("
-                        + reSQLh.COLUMN_STATE_MACHINE_NAME
-                        + " = '"
-                        + stateMachineName.trim() + "')";
+                    + "WHERE ("
+                    + reSQLh.TABLE_RULES + "." + reSQLh.COLUMN_EVENT_NAME + " "
+                    + "= "
+                    + "'" + eventName.trim() + "') "
+                    + "AND ("
+                    + reSQLh.TABLE_STATE_MACHINES + "."
+                    + reSQLh.COLUMN_CURRENT_STATE + " "
+                    + "= "
+                    + reSQLh.TABLE_STATES + "."
+                    + reSQLh.COLUMN_STATE_ID + ") ";
+            if (stateMachineName != null) {
+                if (!stateMachineName.isEmpty()) {
+                    rawQuery = rawQuery + " AND ("
+                            + reSQLh.TABLE_STATE_MACHINES + "."
+                            + reSQLh.COLUMN_STATE_MACHINE_NAME
+                            + " = '"
+                            + stateMachineName.trim() + "')";
+                }
             }
-        }
-        if (stateName != null) {
-            if (!stateName.isEmpty()) {
-                rawQuery = rawQuery + " AND ("
-                        + reSQLh.COLUMN_STATE_NAME
-                        + " = '"
-                        + stateName.trim() + "')";
+            if (stateName != null) {
+                if (!stateName.isEmpty()) {
+                    rawQuery = rawQuery + " AND ("
+                            + reSQLh.TABLE_STATES + "."
+                            + reSQLh.COLUMN_STATE_NAME
+                            + " = '"
+                            + stateName.trim() + "')";
+                }
             }
+
+            Cursor result = db.rawQuery(rawQuery, null);
+            result.moveToFirst();
+            Status status = Status.RE_STATUS_OK;
+
+            while (!result.isAfterLast()) {
+
+                status = handleAction(result.getString(result.getColumnIndex(reSQLh.COLUMN_STATE_MACHINE_NAME)),
+                        result.getString(result.getColumnIndex(reSQLh.COLUMN_STATE_NAME)),
+                        result.getString(result.getColumnIndex(reSQLh.COLUMN_ACTIONHANDLER_NAME)),
+                        result.getString(result.getColumnIndex(reSQLh.COLUMN_VALUE)),
+                        result.getString(result.getColumnIndex(reSQLh.COLUMN_SOURCE_NAME)),
+                        context);
+
+                result.moveToNext();
+            }
+            Log.i(RE_TAG, "Event: '" + eventName + "' with source: '" + eventSource + "' handled");
+            return status;
+        } else {
+            return Status.RE_STATUS_NOT_RUNNING;
         }
-
-        Cursor result = db.rawQuery(rawQuery,null);
-        result.moveToFirst();
-        Status status = Status.RE_STATUS_OK;
-
-        while (!result.isAfterLast()){
-
-             status = handleAction(result.getString(result.getColumnIndex(reSQLh.COLUMN_STATE_MACHINE_NAME)),
-                    result.getString(result.getColumnIndex(reSQLh.COLUMN_STATE_NAME)),
-                    result.getString(result.getColumnIndex(reSQLh.COLUMN_ACTIONHANDLER_NAME)),
-                    result.getString(result.getColumnIndex(reSQLh.COLUMN_VALUE)),
-                    result.getString(result.getColumnIndex(reSQLh.COLUMN_SOURCE_NAME)),
-                    context);
-
-             result.moveToNext();
-        }
-        Log.i(RE_TAG,"Event: '"+eventName+"' with source: '"+eventSource+"' handled");
-        return status;
     }
     //todo add action sources; add timeout; add cancel timeout
     private Status handleAction(String stateMachineName, String stateName , String actionHandler,
@@ -513,6 +520,29 @@ public class DataSource {
 
         Log.v(DB_TAG,"Action handler table deleted");
         db.execSQL("DROP TABLE IF EXISTS " + reSQLh.TABLE_ACTIONHANDLERS);
+        return Status.RE_STATUS_OK;
+    }
+
+    public Status setCurrentStates() {
+        String rawQuery= "SELECT "
+                + reSQLh.COLUMN_INITIAL_STATE+", "
+                + reSQLh.COLUMN_CURRENT_STATE+", "
+                + reSQLh.COLUMN_STATE_MACHINE_NAME
+                + " FROM "
+                + reSQLh.TABLE_STATE_MACHINES
+                + " WHERE ("
+                + reSQLh.COLUMN_INITIAL_STATE
+                + " IS NULL)";
+        Cursor result=db.rawQuery(rawQuery,null);
+        result.moveToFirst();
+        while (!result.isAfterLast()) {
+            StateHandle stateHandle = new StateHandle();
+            stateHandle.load(result.getString(result.getColumnIndex(reSQLh.COLUMN_INITIAL_STATE)),context);
+            StateMachineHandle stateMachineHandle = new StateMachineHandle();
+            stateMachineHandle.load(result.getString(result.getColumnIndex(reSQLh.COLUMN_STATE_MACHINE_NAME)),context);
+            setCurrentState(stateHandle, stateMachineHandle);
+            result.moveToNext();
+        }
         return Status.RE_STATUS_OK;
     }
 }

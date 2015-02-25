@@ -53,7 +53,6 @@ public class MainActivity extends Activity {
         Context context = getApplicationContext();
         ReEvent reEvent = new ReEvent(context);
         reEvent.reRaiseEvent("PIR",DEBUG_TAG,context);
-        
     }
 
     private void testFunctionCreationMethod() {

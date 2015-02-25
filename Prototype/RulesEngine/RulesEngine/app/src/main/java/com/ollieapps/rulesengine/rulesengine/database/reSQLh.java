@@ -18,7 +18,7 @@ public class reSQLh extends SQLiteOpenHelper{
     public static final String TABLE_STATES = "states";
     public static final String COLUMN_STATE_ID="state_id";
     public static final String COLUMN_STATE_NAME ="statename";
-    //public static final String COLUMN_STATE_MACHINE_ID="statemachine_id";
+    //public static final String COLUMN_STATE_MACHINE_NAME="statemachine_id";
 
     public static final String TABLE_RULES = "rules";
     public static final String COLUMN_RULE_ID="rule_id";

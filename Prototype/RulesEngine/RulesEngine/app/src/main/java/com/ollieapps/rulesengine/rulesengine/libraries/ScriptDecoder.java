@@ -114,17 +114,22 @@ public class ScriptDecoder {
     private void handleStates(String script, StateMachineHandle stateMachineHandle) {
         Pattern statePattern = Pattern.compile(stateRegex);
         Matcher stateMatcher = statePattern.matcher(script);
+        boolean firstState = true;
         while(stateMatcher.find()){
-            handleState(stateMatcher.group(),stateMachineHandle);
+            handleState(stateMatcher.group(),stateMachineHandle, firstState);
+            firstState=false;
         }
     }
 
-    private void handleState(String script, StateMachineHandle stateMachineHandle) {
+    private void handleState(String script, StateMachineHandle stateMachineHandle,boolean firstState) {
         String stateName = getStateName(script);
         script = removeStateName(script);
         ReConfig reConfig = new ReConfig(context);
         StateHandle stateHandle = new StateHandle();
         reConfig.reAddState(stateName,stateMachineHandle,stateHandle,context);
+        if (firstState){
+            reConfig.reSetInitialState(stateHandle,stateMachineHandle,context);
+        }
         handleActions(script, stateHandle, stateMachineHandle);
     }
 
