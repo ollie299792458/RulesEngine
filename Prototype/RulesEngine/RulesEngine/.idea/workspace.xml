@@ -28,7 +28,6 @@
     </layouts>
   </component>
   <component name="AndroidLogFilters">
-    <option name="TOOL_WINDOW_LOG_LEVEL" value="DEBUG" />
     <option name="TOOL_WINDOW_CONFIGURED_FILTER" value="app: com.ollieapps.rulesengine" />
   </component>
   <component name="ChangeListManager">
@@ -57,7 +56,7 @@
       <file leaf-file-name="MainActivity.java" pinned="false" current="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/ui/MainActivity.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state vertical-scroll-proportion="0.0" vertical-offset="391" max-vertical-offset="1462">
+            <state vertical-scroll-proportion="0.0" vertical-offset="1224" max-vertical-offset="1870">
               <caret line="72" column="22" selection-start-line="72" selection-start-column="22" selection-end-line="72" selection-end-column="22" />
               <folding />
             </state>
@@ -80,7 +79,7 @@
       <file leaf-file-name="ReConfig.java" pinned="false" current="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/rulesengine/ReConfig.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state vertical-scroll-proportion="0.0" vertical-offset="119" max-vertical-offset="4352">
+            <state vertical-scroll-proportion="0.0" vertical-offset="1921" max-vertical-offset="4556">
               <caret line="113" column="40" selection-start-line="113" selection-start-column="40" selection-end-line="113" selection-end-column="40" />
               <folding />
             </state>
@@ -90,12 +89,10 @@
       <file leaf-file-name="DataSource.java" pinned="false" current="true" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/rulesengine/database/DataSource.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state vertical-scroll-proportion="0.39078498" vertical-offset="7523" max-vertical-offset="9418">
-              <caret line="456" column="12" selection-start-line="456" selection-start-column="12" selection-end-line="456" selection-end-column="12" />
+            <state vertical-scroll-proportion="1.4666667" vertical-offset="8713" max-vertical-offset="9418">
+              <caret line="544" column="17" selection-start-line="544" selection-start-column="17" selection-end-line="544" selection-end-column="17" />
               <folding>
                 <element signature="imports" expanded="true" />
-                <element signature="e#22228#22392#0" expanded="true" />
-                <element signature="e#22381#22382#0" expanded="true" />
               </folding>
             </state>
           </provider>
@@ -104,7 +101,7 @@
       <file leaf-file-name="reSQLh.java" pinned="false" current="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/rulesengine/database/reSQLh.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state vertical-scroll-proportion="-3.857143" vertical-offset="623" max-vertical-offset="2193">
+            <state vertical-scroll-proportion="0.0" vertical-offset="782" max-vertical-offset="2278">
               <caret line="46" column="56" selection-start-line="46" selection-start-column="56" selection-end-line="46" selection-end-column="56" />
               <folding />
             </state>
@@ -114,7 +111,7 @@
       <file leaf-file-name="AndroidManifest.xml" pinned="false" current="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/app/src/main/AndroidManifest.xml">
           <provider selected="true" editor-type-id="text-editor">
-            <state vertical-scroll-proportion="0.0" vertical-offset="0" max-vertical-offset="442">
+            <state vertical-scroll-proportion="0.0" vertical-offset="136" max-vertical-offset="442">
               <caret line="8" column="63" selection-start-line="8" selection-start-column="63" selection-end-line="8" selection-end-column="63" />
               <folding />
             </state>
@@ -124,7 +121,7 @@
       <file leaf-file-name="ScriptDecoder.java" pinned="false" current="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/rulesengine/libraries/ScriptDecoder.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state vertical-scroll-proportion="0.0" vertical-offset="1577" max-vertical-offset="4522">
+            <state vertical-scroll-proportion="0.0" vertical-offset="2261" max-vertical-offset="4930">
               <caret line="133" column="5" selection-start-line="133" selection-start-column="5" selection-end-line="133" selection-end-column="5" />
               <folding />
             </state>
@@ -1588,7 +1585,15 @@
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
-      <option name="time" value="18" />
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/rulesengine/database/DataSource.java</url>
+          <line>541</line>
+          <properties />
+          <option name="timeStamp" value="20" />
+        </line-breakpoint>
+      </breakpoints>
+      <option name="time" value="21" />
     </breakpoint-manager>
   </component>
   <component name="editorHistoryManager">
@@ -1682,8 +1687,6 @@
           <caret line="6" column="0" selection-start-line="6" selection-start-column="0" selection-end-line="6" selection-end-column="0" />
           <folding>
             <element signature="imports" expanded="true" />
-            <element signature="e#22228#22392#0" expanded="true" />
-            <element signature="e#22381#22382#0" expanded="true" />
           </folding>
         </state>
       </provider>
@@ -1946,9 +1949,17 @@
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/rulesengine/libraries/ScriptDecoder.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.0" vertical-offset="1577" max-vertical-offset="4522">
+          <caret line="133" column="5" selection-start-line="133" selection-start-column="5" selection-end-line="133" selection-end-column="5" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/rulesengine/database/reSQLh.java">
       <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="-3.857143" vertical-offset="623" max-vertical-offset="2193">
+        <state vertical-scroll-proportion="0.0" vertical-offset="731" max-vertical-offset="2193">
           <caret line="46" column="56" selection-start-line="46" selection-start-column="56" selection-end-line="46" selection-end-column="56" />
           <folding />
         </state>
@@ -1962,22 +1973,12 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/rulesengine/libraries/ScriptDecoder.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.0" vertical-offset="1577" max-vertical-offset="4522">
-          <caret line="133" column="5" selection-start-line="133" selection-start-column="5" selection-end-line="133" selection-end-column="5" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/app/src/main/java/com/ollieapps/rulesengine/rulesengine/database/DataSource.java">
       <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.39078498" vertical-offset="7523" max-vertical-offset="9418">
-          <caret line="456" column="12" selection-start-line="456" selection-start-column="12" selection-end-line="456" selection-end-column="12" />
+        <state vertical-scroll-proportion="1.4666667" vertical-offset="8713" max-vertical-offset="9418">
+          <caret line="544" column="17" selection-start-line="544" selection-start-column="17" selection-end-line="544" selection-end-column="17" />
           <folding>
             <element signature="imports" expanded="true" />
-            <element signature="e#22228#22392#0" expanded="true" />
-            <element signature="e#22381#22382#0" expanded="true" />
           </folding>
         </state>
       </provider>

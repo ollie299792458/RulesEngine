@@ -530,17 +530,20 @@ public class DataSource {
                 + reSQLh.COLUMN_STATE_MACHINE_NAME
                 + " FROM "
                 + reSQLh.TABLE_STATE_MACHINES
-                + " WHERE ("
+                + " WHERE (("
                 + reSQLh.COLUMN_INITIAL_STATE
-                + " IS NULL)";
+                + " IS NULL ) OR ("
+                + reSQLh.COLUMN_INITIAL_STATE
+                + " = ''))";
         Cursor result=db.rawQuery(rawQuery,null);
         result.moveToFirst();
         while (!result.isAfterLast()) {
             StateHandle stateHandle = new StateHandle();
-            stateHandle.load(result.getString(result.getColumnIndex(reSQLh.COLUMN_INITIAL_STATE)),context);
+            stateHandle.load(String.valueOf(result.getInt(result.getColumnIndex(reSQLh.COLUMN_INITIAL_STATE))),context);
             StateMachineHandle stateMachineHandle = new StateMachineHandle();
-            stateMachineHandle.load(result.getString(result.getColumnIndex(reSQLh.COLUMN_STATE_MACHINE_NAME)),context);
+            stateMachineHandle.load(String.valueOf(result.getInt(result.getColumnIndex(reSQLh.COLUMN_STATE_MACHINE_NAME))),context);
             setCurrentState(stateHandle, stateMachineHandle);
+            Log.v(DB_TAG,"Initial state set as current state in: "+result.getString(result.getColumnIndex(reSQLh.COLUMN_STATE_MACHINE_NAME)));
             result.moveToNext();
         }
         return Status.RE_STATUS_OK;
