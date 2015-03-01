@@ -1,7 +1,9 @@
 package com.ollieapps.rulesengine.rulesengine.internal;
 
 /**
- * Created by Oliver on 13/10/2014.
+ * @author Oliver Black
+ *
+ * Internal class used to represent entries in the state table as objects.
  */
 public class State {
     private String name;
@@ -17,11 +19,11 @@ public class State {
     }
 
     public void setName(String name) {
-        this.name = name;
+        this.name = name.trim().toLowerCase();
     }
 
     public void setStateMachineName(String stateMachineName) {
-        this.stateMachineName = stateMachineName;
+        this.stateMachineName = stateMachineName.trim().toLowerCase();
     }
 
     public State(long id,String stateName, String stateMachineName){

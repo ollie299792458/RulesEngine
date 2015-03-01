@@ -1,22 +1,24 @@
 package com.ollieapps.rulesengine.rulesengine.internal;
 
 /**
- * Created by Oliver on 10/10/2014.
+ * @author Oliver Black
+ *
+ * Internal class used to represent entries in the state machine table as objects.
  */
 public class StateMachine {
     private String name;
-    private String currentState;
-    private String initialState;
+    private long currentState;
+    private long initialState;
 
-    public String getInitialState() {
+    public long getInitialState() {
         return initialState;
     }
 
-    public void setInitialState(String initialState) {
+    public void setInitialState(long initialState) {
         this.initialState = initialState;
     }
 
-    public String getCurrentState() {
+    public long getCurrentState() {
         return currentState;
     }
 
@@ -24,15 +26,15 @@ public class StateMachine {
         return name;
     }
 
-    public void setCurrentState(String currentState) {
+    public void setCurrentState(long currentState) {
         this.currentState = currentState;
     }
 
     public void setName(String name) {
-        this.name = name;
+        this.name = name.trim().toLowerCase();
     }
 
-    public StateMachine(String stateMachineName, String currentState, String initialState){
+    public StateMachine(String stateMachineName, long currentState, long initialState){
         setName(stateMachineName);
         setCurrentState(currentState);
         setInitialState(initialState);

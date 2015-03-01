@@ -1,7 +1,9 @@
 package com.ollieapps.rulesengine.rulesengine.internal;
 
 /**
- * Created by Oliver on 13/10/2014.
+ * @author Oliver Black
+ *
+ * Internal class used to represent entries in the action table as objects.
  */
 public class Action {
     private long actionId;
@@ -11,9 +13,9 @@ public class Action {
     private long ruleId;
 
     public Action(String type, String value, String sourceName){
-        this.type = type;
-        this.value = value;
-        this.sourceName = sourceName;
+        setType(type);
+        setValue(value);
+        setSourceName(sourceName);
     }
 
     public long getRuleId() {
@@ -49,10 +51,10 @@ public class Action {
     }
 
     public void setType(String type) {
-        this.type = type;
+        this.type = type.trim().toUpperCase();
     }
 
     public void setValue(String value) {
-        this.value = value;
+        this.value = value.trim().toLowerCase();
     }
 }

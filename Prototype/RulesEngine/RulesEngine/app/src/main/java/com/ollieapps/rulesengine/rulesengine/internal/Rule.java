@@ -1,34 +1,36 @@
 package com.ollieapps.rulesengine.rulesengine.internal;
 
 /**
- * Created by Oliver on 13/10/2014.
+ * @author Oliver Black
+ *
+ * Internal class used to represent entries in the rule table as objects.
  */
 public class Rule {
-    private int ruleId;
+    private long ruleId;
     private String eventName;
-    private String stateName;
+    private long stateId;
 
     public String getEventName() {
         return eventName;
     }
 
-    public int getRuleId() {
+    public long getRuleId() {
         return ruleId;
     }
 
-    public String getStateName() {
-        return stateName;
+    public long getStateId() {
+        return stateId;
     }
 
     public void setEventName(String eventName) {
-        this.eventName = eventName;
+        this.eventName = eventName.trim().toLowerCase();
     }
 
-    public void setRuleId(int ruleId) {
+    public void setRuleId(long ruleId) {
         this.ruleId = ruleId;
     }
 
-    public void setStateName(String stateName) {
-        this.stateName = stateName;
+    public void setStateId(long stateId) {
+        this.stateId = stateId;
     }
 }

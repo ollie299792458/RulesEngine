@@ -1,14 +1,13 @@
 package com.ollieapps.rulesengine.rulesengine.handles;
 
-import com.ollieapps.rulesengine.rulesengine.enumerations.Status;
-import com.ollieapps.rulesengine.rulesengine.internal.State;
-
 /**
- * Created by Oliver on 05/11/2014.
+ * @author Oliver
+ * @version 1.0.0
+ *
+ * This abstract class can be implemented to create a handle for an object
  */
-public class AbstractHandle {
+public abstract class AbstractHandle {
     private Object handle;
-    public static final String HANDLE_TAG= "RulesEngineHandles";
 
     public void setHandle(Object handle) {
         this.handle = handle;
